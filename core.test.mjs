@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parse,compare,summarize,MAX_BYTES} from './core.mjs';
+import {readFileSync} from 'node:fs';
+const ex=(name)=>parse(readFileSync(new URL('./'+name+'.json',import.meta.url),'utf8'));
+const sp=(start='1000000000000000000',end='1000000000100000000',attributes=[])=>({startTimeUnixNano:start,endTimeUnixNano:end,attributes});
+const flat=(s)=>parse(JSON.stringify(s));
+test('OTLP example has expected metrics and flags',()=>{let r=compare(ex('baseline'),ex('candidate'));assert.equal(r.baseline.p95Ms,1100);assert.equal(r.candidate.p95Ms,1900);assert.equal(r.baseline.inputTokens,1550);assert.equal(r.candidate.inputTokens,2050);assert.equal(r.candidate.errors,1);assert.equal(r.candidate.contentFlags,1);assert.equal(r.findings.length,5);});
+test('nanosecond timestamps retain precision',()=>assert.equal(flat([sp()])[0].durationMs,100));
+test('negative and absent times remain missing',()=>assert.equal(flat([sp('2','1'),{}])[0].durationMs,null));
+test('malformed, wrong shape, oversized and empty rejected',()=>{for(const t of ['{','null','{}','[]','[null]','x'.repeat(MAX_BYTES+1)])assert.throws(()=>parse(t));});
+test('sensitive values and untrusted names never copied',()=>{const marker='PRIVATE_TEST_MARKER';const s=flat([sp('1','2',[{key:'llm.prompts',value:{stringValue:marker}},{key:'http.request.header.authorization',value:{stringValue:marker}}])]);const r=compare(s,s);assert.equal(r.baseline.contentFlags,1);assert.equal(r.baseline.credentialFieldFlags,1);assert.ok(!JSON.stringify(r).includes(marker));});
+test('missing tokens distinct from zero',()=>{const s=flat([sp('1','2',[{key:'gen_ai.operation.name',value:{stringValue:'chat'}},{key:'gen_ai.usage.input_tokens',value:{intValue:'0'}}])]);let r=summarize(s);assert.equal(r.inputTokens,0);assert.equal(r.outputTokens,null);assert.equal(r.inputCoverage,1);});
+test('identical fully measured traces pass',()=>assert.deepEqual(compare(ex('baseline'),ex('baseline')).findings,[]));
+test('partial coverage reported rather than silently passing',()=>{let r=compare(ex('baseline'),flat([{}]));assert.ok(r.findings.some(f=>f.reason.includes('coverage')));});
+test('event content metadata counted',()=>{let s=sp();s.events=[{attributes:[{key:'gen_ai.output.messages',value:{stringValue:'dummy'}}]}];assert.equal(flat([s])[0].content,true);});
+test('bad thresholds and token overflow rejected',()=>{assert.throws(()=>compare(ex('baseline'),ex('baseline'),{latency:-1,tokens:20}));const s=flat([sp('1','2',[{key:'gen_ai.usage.input_tokens',value:{intValue:String(Number.MAX_SAFE_INTEGER)}}]),sp('1','2',[{key:'gen_ai.usage.input_tokens',value:{intValue:'1'}}])]);assert.throws(()=>summarize(s));});

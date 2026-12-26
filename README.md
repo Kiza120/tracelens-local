@@ -3,6 +3,8 @@
 **Compare AI agent runs without sending your traces anywhere.**
 
 A dependency-free offline browser tool and Node.js CLI for reviewing OpenTelemetry GenAI trace exports before sharing or shipping changes.
+ 
+![Actual desktop dashboard with synthetic traces](dashboard.png)
 
 
 ## Why this exists
@@ -18,11 +20,11 @@ This is a small new utility, not a replacement for full observability platforms 
 
 Download or clone this repository. Open **index.html** in a browser and click **Load synthetic demo**. No account, API key, server, dependencies or installation required to use the browser application. Select two OTLP JSON exports to compare your own data.
 
-For the CLI, tests, and CI workflow, download [the complete source ZIP](TraceLens_Local_v0.1.0.zip), extract it, then open a terminal in the extracted `tracelens` folder. With Node.js 20+:
+For CI, with Node.js 20+:
 
 ```sh
-node cli.mjs examples/baseline.json examples/candidate.json
-node cli.mjs examples/baseline.json examples/candidate.json --gate
+node cli.mjs baseline.json candidate.json
+node cli.mjs baseline.json candidate.json --gate
 npm test
 npm run build
 ```
@@ -62,8 +64,8 @@ Field-name flags are limited heuristics, not credential detection or anonymizati
 
 ## Verification
 
-`npm test`: 10 deterministic core tests plus one minimal-DOM UI test. `python tests/browser.py`: optional Playwright and Chromium (Linux) tests for desktop/mobile viewport and download/import. Core and CLI checked using synthetic data. Browser tests are supplied but not executed successfully in this environment. See `docs/verification.md`. Contributions and issue reports welcome (do not include real traces or credentials).
+`npm test`: 10 deterministic core tests plus one minimal-DOM UI test. `python browser_test.py`: optional Playwright and Chromium (Linux) tests for desktop/mobile viewport and download/import. Core and CLI checked using synthetic data. Chromium desktop and mobile-width browser checks passed; Firefox and WebKit not tested. See `verification.md`. Contributions and issue reports welcome (do not include real traces or credentials).
 
 ## Development
 
-Created as an AI-assisted engineering portfolio project by Renata Golisz; design, implementation and testing assisted by ChatGPT. Release candidate v0.1.0; no claims of adoption or proven real-world impact.
+Created as an AI-assisted engineering portfolio project by Renata Golisz; design, implementation and testing assisted by ChatGPT. Version v0.1.1; no claims of adoption or proven real-world impact.
