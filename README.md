@@ -2,6 +2,12 @@
 
 **Compare AI agent runs without sending your traces anywhere.**
 
+[**Try the live demo →**](https://kiza120.github.io/tracelens-local/) · [Latest preview release](https://github.com/Kiza120/tracelens-local/releases/tag/v0.1.1)
+
+Load the synthetic example instantly. The demo is hosted on GitHub Pages; imported trace contents are processed in the browser, not uploaded.
+
+
+
 A dependency-free offline browser tool and Node.js CLI for reviewing OpenTelemetry GenAI trace exports before sharing or shipping changes.
  
 ![Actual desktop dashboard with synthetic traces](dashboard.png)
