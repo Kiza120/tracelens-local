@@ -18,7 +18,7 @@ This is a small new utility, not a replacement for full observability platforms 
 
 Download or clone this repository. Open **index.html** in a browser and click **Load synthetic demo**. No account, API key, server, dependencies or installation required to use the browser application. Select two OTLP JSON exports to compare your own data.
 
-For CI, with Node.js 20+:
+For the CLI, tests, and CI workflow, download [the complete source ZIP](TraceLens_Local_v0.1.0.zip), extract it, then open a terminal in the extracted `tracelens` folder. With Node.js 20+:
 
 ```sh
 node cli.mjs examples/baseline.json examples/candidate.json
